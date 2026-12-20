@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connecting… · Tabgate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="session">
+  <div class="topbar">
+    <button class="tb" id="home" type="button" title="Go to the list of all servers" aria-label="All servers" style="margin-left:-8px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+    <div class="title">
+      <span class="dot" id="status-dot"></span>
+      <b id="conn-name">…</b>
+      <span class="mono" id="conn-host"></span>
+      <span class="kind-tag">SSH</span>
+    </div>
+    <button class="tb" id="font-down" type="button" title="Smaller text" aria-label="Smaller text">A−</button>
+    <button class="tb" id="font-up" type="button" title="Larger text" aria-label="Larger text">A+</button>
+    <button class="tb" id="fs" type="button" aria-label="Full screen" title="Full screen">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button class="tb" id="reconnect" type="button" title="Reconnect">Reconnect</button>
+    <button class="tb danger" id="disconnect" type="button" title="Disconnect">Disconnect</button>
+  </div>
+  <div class="screen term-screen" id="screen">
+    <div class="term-host" id="term"></div>
+    <div class="overlay" id="overlay">
+      <div class="box">
+        <div class="spinner" id="spinner"></div>
+        <h2 id="ov-title">Connecting…</h2>
+        <p id="ov-text"></p>
+        <form class="pw hidden" id="ask-form" autocomplete="off">
+          <label class="field"><span id="ask-label">Password</span><input name="value" type="password" autocomplete="off"></label>
+          <label class="check" id="ask-save-row"><input type="checkbox" name="save" checked> Save password in Keychain</label>
+          <div class="actions" style="justify-content:flex-start">
+            <button class="btn primary" type="submit">Sign in</button>
+            <button class="btn" type="button" id="ask-cancel">Cancel</button>
+          </div>
+        </form>
+        <div class="actions" id="ov-actions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/terminal.js"></script>
+</body>
+</html>

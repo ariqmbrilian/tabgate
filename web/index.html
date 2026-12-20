@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabgate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">Tabgate <small>connections</small></div>
+    <div class="side-top">
+      <label class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" placeholder="Search connections" aria-label="Search connections">
+        <kbd class="kbd" title="Open the quick switcher">⌘K</kbd>
+      </label>
+      <button class="btn primary" id="new-btn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New connection
+      </button>
+      <button class="btn" id="import-btn" type="button" title="Add servers from your ~/.ssh/config">Import SSH servers</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="side-foot" id="foot">Click a connection to open it in a new tab.</div>
+  </aside>
+
+  <main class="main">
+    <!-- Welcome -->
+    <section class="panel" id="welcome">
+      <h1>Welcome to Tabgate</h1>
+      <p class="lead">Every connection opens in its own browser tab, so you can switch between servers like tabs in VS Code.</p>
+      <div class="tips">
+        <div class="tip"><b>Open a server</b><span>Click a connection on the left, or press <kbd class="kbd">⌘K</kbd>, type a few letters and press Enter.</span></div>
+        <div class="tip"><b>SSH and VNC too</b><span>Pick <b>SSH · Terminal</b> or <b>VNC · Screen sharing</b> in a new connection, or click <b>Import SSH servers</b> to bring in your <span class="mono">~/.ssh/config</span>.</span></div>
+        <div class="tip"><b>Status dots</b><span>Green: the server answers on its port (RDP, SSH or VNC). Red: it doesn’t (VM off, wrong network or VPN). Grey: checking.</span></div>
+        <div class="tip"><b>Edit or delete</b><span>Hover a connection and click the pencil icon.</span></div>
+        <div class="tip"><b>Open a whole group</b><span>Click “Open all” next to a group name to open every server in it at once.</span></div>
+        <div class="tip"><b>Passwords</b><span>Saved in the macOS Keychain under “Tabgate”, never in a file or in the browser.</span></div>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section class="panel hidden" id="editor">
+      <h1 id="editor-title">New connection</h1>
+      <p class="lead">The password is stored in the macOS Keychain.</p>
+      <form class="card" id="form" autocomplete="off">
+        <div class="form" id="form-grid" data-kind="rdp">
+          <div class="field full">Type
+            <div class="seg" role="group" aria-label="Connection type">
+              <button type="button" data-kind="rdp" aria-pressed="true">RDP · Windows desktop</button>
+              <button type="button" data-kind="ssh" aria-pressed="false">SSH · Terminal</button>
+              <button type="button" data-kind="vnc" aria-pressed="false">VNC · Screen sharing</button>
+            </div>
+            <input type="hidden" name="kind" value="rdp">
+          </div>
+          <label class="field full">Display name
+            <input name="name" placeholder="web-prod-01"></label>
+          <label class="field">Host or IP
+            <input name="host" required placeholder="10.20.1.15"></label>
+          <label class="field">Port
+            <input name="port" type="number" min="1" max="65535" value="3389"></label>
+          <label class="field">Username
+            <input name="username" placeholder="CORP\Administrator" autocomplete="off"></label>
+          <div data-show="rdp" style="display:contents">
+          <label class="field">Domain (optional)
+            <input name="domain" placeholder="CORP"></label>
+          <p class="hint full" style="margin:-6px 0 0">Domain account: type <span class="mono">CORP\Administrator</span> or <span class="mono">administrator@corp.local</span>, or fill Domain. <span class="mono">Administrator</span> alone signs in to the server’s <b>local</b> Administrator.</p>
+          </div>
+          <div data-show="ssh" style="display:contents">
+          <label class="field">Sign in with
+            <select name="auth">
+              <option value="auto">Automatic (ssh-agent, keys, then password)</option>
+              <option value="key">Key file only</option>
+              <option value="password">Password only</option>
+            </select></label>
+          <label class="field full">Key file (optional)
+            <input name="key_path" placeholder="~/.ssh/id_ed25519 (empty = your usual keys)" class="mono" autocomplete="off" spellcheck="false"></label>
+          <p class="hint full" style="margin:-6px 0 0">Keys stay on your Mac: Tabgate's helper signs in, the browser never sees them. ssh-agent works too, including 1Password and Secretive.</p>
+          </div>
+          <p class="hint full" data-show="vnc" style="margin:-6px 0 0">Username is only for <b>macOS Screen Sharing</b> (your Mac account name). Most VNC servers ask for a password only. Plain VNC isn’t encrypted, so use it inside your VPN or Zero Trust network.</p>
+          <label class="field full"><span id="pw-label">Password</span>
+            <input name="password" type="password" autocomplete="new-password" placeholder=""></label>
+          <label class="check full"><input type="checkbox" name="save_password" checked> Save password in Keychain</label>
+          <label class="field">Group
+            <input name="group" list="groups" placeholder="Production"></label>
+          <datalist id="groups"></datalist>
+          <div data-show="rdp" style="display:contents">
+          <label class="field">Resolution
+            <select name="resolution">
+              <option value="fit">Fit to tab (resizes with the window)</option>
+              <option value="1280x720">1280 × 720</option>
+              <option value="1600x900">1600 × 900</option>
+              <option value="1920x1080">1920 × 1080</option>
+              <option value="2560x1440">2560 × 1440</option>
+            </select></label>
+          </div>
+          <div class="divider"></div>
+          <label class="check full" data-show="rdp vnc"><input type="checkbox" name="clipboard" checked> Clipboard sync (copy and paste between your Mac and the remote screen)</label>
+          <label class="check full"><input type="checkbox" name="auto_reconnect" checked> Reconnect automatically if the connection drops (Wi-Fi, sleep, VPN)</label>
+        </div>
+        <div class="card-foot">
+          <button class="btn danger hidden" type="button" id="delete-btn">Delete</button>
+          <button class="btn hidden" type="button" id="dup-btn" title="Make a copy with the same settings and password">Duplicate</button>
+          <span class="spacer"></span>
+          <button class="btn" type="button" id="cancel-btn">Cancel</button>
+          <button class="btn" type="submit" data-then="save">Save</button>
+          <button class="btn primary" type="submit" data-then="open">Save &amp; open</button>
+        </div>
+      </form>
+    </section>
+    <!-- Import from ~/.ssh/config -->
+    <section class="panel hidden" id="importer">
+      <h1>Import SSH servers</h1>
+      <p class="lead">From <span class="mono">~/.ssh/config</span> on this Mac. Wildcard entries like <span class="mono">Host *</span> are skipped.</p>
+      <div class="card">
+        <div class="form" style="padding-bottom:8px">
+          <label class="field">Put them in group
+            <input id="import-group" value="SSH" list="groups"></label>
+          <div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="import-all" checked> Select all</label></div>
+        </div>
+        <div class="import-list" id="import-list"></div>
+        <div class="card-foot">
+          <span class="hint" id="import-count"></span>
+          <span class="spacer"></span>
+          <button class="btn" type="button" id="import-cancel">Cancel</button>
+          <button class="btn primary" type="button" id="import-go">Import</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="palette-backdrop hidden" id="palette">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Quick switcher">
+    <input id="pal-input" placeholder="Type a server name, IP or group…" aria-label="Search servers" autocomplete="off" spellcheck="false">
+    <div class="pal-list" id="pal-list" role="listbox"></div>
+    <div class="pal-foot"><span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move</span><span><kbd class="kbd">Enter</kbd> open</span><span><kbd class="kbd">⌘Enter</kbd> edit</span><span><kbd class="kbd">Esc</kbd> close</span></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

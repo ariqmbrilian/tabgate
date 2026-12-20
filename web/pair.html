@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Allow this browser · Tabgate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="overlay">
+  <div class="box">
+    <h2>Allow this browser to use Tabgate</h2>
+    <p id="msg">Tabgate keeps your saved servers and passwords. Each browser has to be allowed once.
+Click the button, then click <b>Allow</b> in the dialog that appears on your Mac.</p>
+    <div class="actions">
+      <button class="btn primary" id="req" type="button">Request access</button>
+    </div>
+  </div>
+</div>
+<script>
+  const btn = document.getElementById('req');
+  const msg = document.getElementById('msg');
+  const next = new URLSearchParams(location.search).get('next');
+  const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Waiting for you to click Allow on the Mac…';
+    try {
+      const r = await fetch('/pair/request', { method: 'POST' });
+      if (r.status === 204) { location.replace(target); return; }
+      msg.textContent = (await r.text()) || 'Access was not granted.';
+    } catch (e) {
+      msg.textContent = 'Could not reach the Tabgate helper. Is it running?';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Try again';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connecting… · Tabgate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="session">
+  <div class="topbar">
+    <button class="tb" id="home" type="button" title="Go to the list of all servers" aria-label="All servers" style="margin-left:-8px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+    <div class="title">
+      <span class="dot" id="status-dot"></span>
+      <b id="conn-name">…</b>
+      <span class="mono" id="conn-host"></span>
+    </div>
+    <button class="tb" id="cad" type="button" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
+    <button class="tb" id="win" type="button" title="Send the Windows key">Win</button>
+    <span class="sep"></span>
+    <button class="tb" id="scale" type="button" title="Switch between fit-to-tab and real size">Fit</button>
+    <button class="tb on" id="clip" type="button" title="Clipboard sync on or off">Clipboard: on</button>
+    <button class="tb" id="fs" type="button" aria-label="Full screen" title="Full screen">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button class="tb" id="reconnect" type="button" title="Reconnect">Reconnect</button>
+    <button class="tb danger" id="disconnect" type="button" title="Disconnect">Disconnect</button>
+  </div>
+  <div class="screen" id="screen">
+    <div class="overlay" id="overlay">
+      <div class="box">
+        <div class="spinner" id="spinner"></div>
+        <h2 id="ov-title">Connecting…</h2>
+        <p id="ov-text"></p>
+        <form class="pw hidden" id="pw-form">
+          <label class="field">Username<input name="username" autocomplete="off"></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="off"></label>
+          <label class="check"><input type="checkbox" name="save" checked> Save password in Keychain</label>
+          <button class="btn primary" type="submit">Connect</button>
+        </form>
+        <div class="actions" id="ov-actions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/session.js"></script>
+</body>
+</html>
